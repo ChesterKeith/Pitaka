@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tabi</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#16211d;--mute:#66726c;--line:#e0e5e1;--leaf:#2f6b55;--on:#fff;--warn:#b4462f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#101815;--card:#18221e;--ink:#e8eeea;--mute:#96a39c;--line:#2a3630;--leaf:#7cc3a4;--on:#0f1a15;--warn:#f09a83;color-scheme:dark}}
+:root[data-t=dark]{--bg:#101815;--card:#18221e;--ink:#e8eeea;--mute:#96a39c;--line:#2a3630;--leaf:#7cc3a4;--on:#0f1a15;--warn:#f09a83;color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 16px 90px}
+main{max-width:520px;margin:auto}h1{font-size:1.3rem}h2{font-size:1rem;margin:24px 0 4px}
+.big{font-size:2.6rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.r{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}small,.m{color:var(--mute)}.w{color:var(--warn)}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}
+label{display:block;margin:10px 0;font-size:.85rem;color:var(--mute)}label>*{margin-top:4px;color:var(--ink)}
+button{cursor:pointer}.go{background:var(--leaf);color:var(--on);border:0;font-weight:600;margin-top:10px}
+.s{width:auto;padding:4px 10px;font-size:.85rem}textarea{min-height:110px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-radius:0;color:var(--mute)}nav .on{color:var(--leaf);font-weight:700}
+</style></head><body><main id="v"></main><nav id="n" hidden></nav>
+<script>
+const K='tabi1',$=s=>document.querySelector(s),V=$('#v');
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const c=x=>Math.round((+String(x).replace(/,/g,'')||0)*100),p=n=>(n<0?'-':'')+'₱'+(Math.abs(n)/100).toLocaleString('en-PH',{minimumFractionDigits:2});
+const e=s=>String(s).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
+let D;try{D=JSON.parse(localStorage.getItem(K))}catch{}
+const fresh=()=>{
+const A=[],add=(t,names,x={})=>names.split(',').forEach(n=>A.push({n,t,o:0,...x}));
+add('bank','BDO Payroll,RCBC Savings,Maya Savings,Tonik Savings,Tonik Travel Fund,Tonik Sinking Fund,Gotyme Bills');
+add('bank','Gotyme Leisure,Gotyme Partner Allowance,Gotyme Work Allowance,ShopeePay,GCash',{b:1});
+add('stash','CIMB');
+add('card','BDO Platinum,UB Rewards,RCBC Hexagon,SB Wave,Eastwest Platinum,Maya Black,BPI Blue,SPay Later');
+add('income','Salary,Bonus,Other income');add('person','Partner');
+add('expense','Personal - Dine out,Personal - Shopping,Personal - Leisure,Partner - Grocery,Partner - Dine out,Partner - Activities,Work - Transport,Work - Food,Travel,Bills,Family');
+return{A,T:[],pin:'',theme:'',R:[]}};
+D=D||fresh();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch{alert('Could not save. Export a backup now.')}};
+const acc=n=>D.A.find(a=>a.n===n),of=(...t)=>D.A.filter(a=>t.includes(a.t));
+const bal=n=>D.T.reduce((s,x)=>x.s?s:s+(x.to===n?x.a:0)-(x.f===n?x.a:0),acc(n)?.o||0);
+// card swipes charged to a bucket, less money already moved from it to the card stash
+const pend=b=>D.T.reduce((s,x)=>{if(x.s)return s;if(x.b===b&&acc(x.f)?.t==='card')s+=x.a;if(x.f===b&&acc(x.to)?.t==='stash')s-=x.a;return s},0);
+const opt=(l,sel)=>l.map(a=>`<option ${a.n===sel?'selected':''}>${e(a.n)}</option>`).join('');
+const row=(a,b,cls='')=>`<div class="r"><span>${a}</span><span class="${cls}">${b}</span></div>`;
+const guess=d=>{d=d.toLowerCase();const h=[...D.T].reverse().find(x=>x.d&&x.d.toLowerCase()===d&&acc(x.to)?.t==='expense');if(h)return h.to;
+const k=[[/puregold|dali|grocer|alfamart|sm hyper/,'Partner - Grocery'],[/grab|angkas|bus|jeep|mrt|lrt|fare/,'Work - Transport'],[/shopee|lazada/,'Personal - Shopping'],[/netflix|youtube|google|electric|internet|insurance/,'Bills']].find(r=>r[0].test(d));return k&&k[1]};
+const bucketFor=t=>t.startsWith('Partner')?'Gotyme Partner Allowance':t.startsWith('Work')?'Gotyme Work Allowance':t.includes('Shopping')?'ShopeePay':'Gotyme Leisure';
+let tab='Home',filter='';
+const views={
+Home(){const B=D.A.filter(a=>a.b).map(a=>({n:a.n,v:bal(a.n)-pend(a.n)}));
+const L='Gotyme Leisure',over=B.reduce((s,x)=>s+(x.n!==L?Math.min(0,x.v):0),0),l=B.find(x=>x.n===L);
+V.innerHTML=`<p class="m">Safe to spend from Leisure</p><div class="big ${l&&l.v+over<0?'w':''}">${p(l?l.v+over:0)}</div>${over?`<small class="w">Includes ${p(-over)} covering other overspending</small>`:''}
+<h2>Spending buckets</h2>${B.filter(x=>x.n!==L).map(x=>row(e(x.n),x.v<0?'Over by '+p(-x.v):p(x.v),x.v<0?'w':'')).join('')}
+<h2>Accounts</h2>${of('bank','stash').map(a=>row(e(a.n),p(bal(a.n)))).join('')}
+<h2>Cards, amount owed</h2>${of('card').map(a=>row(e(a.n),p(-bal(a.n)))).join('')}
+<h2>Owed to you</h2>${of('person').map(a=>row(e(a.n),p(bal(a.n)))).join('')}`},
+Add(){const from=of('bank','stash','card','income','person'),to=of('expense','bank','stash','card','person');
+V.innerHTML=`<h1>Add a transaction</h1><label>Date<input id="d" type="date" value="${today()}"></label><label>Description<input id="ds"></label><label>Amount<input id="a" inputmode="decimal"></label>
+<label>From<select id="f">${opt(from,'Gotyme Leisure')}</select></label><label>To<select id="t">${opt(to)}</select></label>
+<label id="bw">Charge to bucket<select id="b">${opt(D.A.filter(a=>a.b),'Gotyme Leisure')}</select></label>
+<label><input id="sc" type="checkbox" style="width:auto"> Scheduled, not yet paid</label><button class="go" id="ok">Save transaction</button><small>Paying for a group? Save your share to a category, then each other share to that person.</small>`;
+const f=$('#f'),t=$('#t'),show=()=>{$('#bw').hidden=!(acc(f.value).t==='card'&&acc(t.value).t!=='card');if(t.value)$('#b').value=bucketFor(t.value)};
+f.onchange=t.onchange=show;$('#ds').onchange=ev=>{const g=guess(ev.target.value);if(g){t.value=g;show()}};show();
+$('#d').onchange=ev=>$('#sc').checked=ev.target.value>today();
+$('#ok').onclick=()=>{const a=c($('#a').value);if(!a||f.value===t.value)return alert('Enter an amount and two different accounts.');
+D.T.push({id:Date.now(),dt:$('#d').value,d:$('#ds').value.trim(),a,f:f.value,to:t.value,s:$('#sc').checked,b:$('#bw').hidden?'':$('#b').value});save();go('List')}},
+List(){const L=D.T.filter(x=>!filter||x.f===filter||x.to===filter).sort((a,b)=>b.dt.localeCompare(a.dt)||b.id-a.id);
+V.innerHTML=`<h1>Transactions</h1><select id="fl"><option value="">All accounts</option>${opt(D.A,filter)}</select>${L.map(x=>`<div class="r"><span>${e(x.d||x.to)}<br><small>${x.dt} ${e(x.f)} to ${e(x.to)}${x.s?', scheduled':''}</small></span><span style="text-align:right">${p(filter&&x.f===filter?-x.a:x.a)}<br>${x.s?`<button class="s" data-c="${x.id}">Confirm</button> `:''}<button class="s" data-x="${x.id}">Delete</button></span></div>`).join('')||'<p class="m">No transactions yet. Tap Add to log one.</p>'}`;
+$('#fl').onchange=ev=>{filter=ev.target.value;go('List')};
+V.onclick=ev=>{const{c:k,x}=ev.target.dataset;if(k)D.T.find(t=>t.id==k).s=false;else if(x&&confirm('Delete this transaction?'))D.T=D.T.filter(t=>t.id!=x);else return;save();go('List')}},
+Payday(){if(!D.R.length){V.innerHTML='<h1>Payday</h1><p>No rules yet. In Setup, import your starter file or add rules.</p>';return}
+V.innerHTML=`<h1>Payday</h1><label>Date<input id="d" type="date" value="${today()}"></label><label>Cutoff<select id="w"><option>15</option><option>30</option></select></label><label>Net salary<input id="sal" inputmode="decimal"></label><label>Bonus (goes to savings)<input id="bon" inputmode="decimal"></label><label>Keep from bonus for Leisure (optional)<input id="bl" inputmode="decimal"></label><div id="al"></div>`;
+const w=$('#w');w.value=+today().slice(8)>20?30:15;
+const draw=()=>{V.querySelector('#al').innerHTML=D.R.filter(r=>!r.w||r.w==w.value).map(r=>`<label>${e(r.to)}${r.note?' ('+e(r.note)+')':''}<input data-to="${e(r.to)}" data-pc="${r.pc||''}" inputmode="decimal" value="${r.amt||''}"></label>`).join('')+'<div class="r"><b>Left, goes to RCBC Savings</b><b id="left"></b></div><button class="go" id="ok">Record payday</button>';sum();$('#ok').onclick=rec};
+const sum=()=>{const s=c($('#sal').value),b=c($('#bon').value),x=c($('#bl').value);let used=x;V.querySelectorAll('[data-to]').forEach(i=>{if(i.dataset.pc){const share=+i.dataset.pc/100;i.value=((Math.round(s*share)+Math.round((b-x)*share*5))/100).toFixed(2)}used+=c(i.value)});const l=s+b-used;$('#left').textContent=p(l);$('#left').className=l<0?'w':'';return l};
+const rec=()=>{const l=sum(),s=c($('#sal').value),b=c($('#bon').value),x=c($('#bl').value),dt=$('#d').value;if(x<0||x>b)return alert('The Leisure amount cannot be more than the bonus.');if(!s||l<0)return alert('Enter your salary. Allocations cannot exceed it.');
+if(D.T.some(x=>x.pay===dt)&&!confirm('A payday is already recorded on this date. Add another?'))return;
+let id=Date.now();const add=(f,to,a)=>a&&D.T.push({id:id++,dt,d:'Payday',a,f,to,pay:dt,s:dt>today()});
+add('Salary','BDO Payroll',s);add('Bonus','BDO Payroll',b);add('BDO Payroll','Gotyme Leisure',x);V.querySelectorAll('[data-to]').forEach(i=>add('BDO Payroll',i.dataset.to,c(i.value)));add('BDO Payroll','RCBC Savings',l);save();go('List')};
+w.onchange=draw;$('#sal').oninput=$('#bon').oninput=$('#bl').oninput=sum;draw();V.oninput=ev=>{if(ev.target.dataset.to!==undefined)sum()}},
+Setup(){V.innerHTML=`<h1>Setup</h1><h2>Starting balances</h2><small>Real balances as of Dec 31. For cards, enter the amount owed.</small>${of('bank','stash','card').map(a=>`<label>${e(a.n)}<input data-o="${e(a.n)}" inputmode="decimal" value="${(a.t==='card'?-a.o:a.o)/100}"></label>`).join('')}
+<h2>Add an account or category</h2><label>Name<input id="nn"></label><label>Type<select id="nt"><option value="bank">Bank or e-wallet</option><option value="card">Credit card</option><option value="expense">Category</option><option value="person">Person</option></select></label><button id="ad">Add</button>
+<h2>Payday rules</h2><small>One per line: account, amount or %, cutoff (15, 30 or blank)</small><textarea id="ru">${D.R.map(r=>[r.to,r.pc?r.pc+'%':r.amt??'',r.w||''].join(', ')).join('\n')}</textarea><button id="sr">Save rules</button>
+<h2>Lock</h2><label>New 6-digit PIN<input id="pn" type="password" inputmode="numeric" maxlength="6"></label><button id="sp">Set PIN</button><button id="bio" class="go">Use fingerprint to unlock</button>
+<h2>Theme</h2><select id="th"><option value="">Same as phone</option><option value="light">Day</option><option value="dark">Night</option></select>
+<h2>Backup</h2><button id="ex">Export backup</button><label>Import backup or starter file<input id="im" type="file" accept=".json"></label>`;
+V.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const a=acc(i.dataset.o);a.o=(a.t==='card'?-1:1)*c(i.value);save()});
+$('#ad').onclick=()=>{const n=$('#nn').value.trim();if(!n||acc(n))return alert('Enter a new name.');D.A.push({n,t:$('#nt').value,o:0});save();go('Setup')};
+$('#sr').onclick=()=>{const R=[],bad=[];$('#ru').value.split('\n').filter(x=>x.trim()).forEach(line=>{const[to,v='',w='']=line.split(',').map(x=>x.trim());if(!acc(to))return bad.push(to);R.push({to,w:+w||0,...(v.endsWith('%')?{pc:parseFloat(v)}:{amt:v})})});if(bad.length)return alert('Unknown account: '+bad.join(', '));D.R=R;save();alert('Rules saved.')};
+$('#sp').onclick=async()=>{const v=$('#pn').value;if(!/^\d{6}$/.test(v))return alert('Use exactly 6 digits.');D.salt=crypto.randomUUID();D.pin=await hash(v);save();alert('PIN set.')};
+$('#bio').onclick=async()=>{if(!D.pin)return alert('Set a PIN first as your fallback.');try{const k=await navigator.credentials.create({publicKey:{challenge:rand(),rp:{name:'Tabi'},user:{id:rand(),name:'me',displayName:'me'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});D.bio=[...new Uint8Array(k.rawId)];save();alert('Fingerprint unlock is on.')}catch{alert('Fingerprint setup did not finish. Your PIN still works.')}};
+$('#th').value=D.theme;$('#th').onchange=ev=>{D.theme=ev.target.value;save();theme()};
+$('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...D,pin:'',salt:'',bio:null})],{type:'application/json'}));a.download='tabi-backup-'+today()+'.json';a.click()};
+$('#im').onchange=async ev=>{try{const j=JSON.parse(await ev.target.files[0].text());if(!j.A||!confirm('Replace current data with this file?'))return;D={...j,pin:D.pin,salt:D.salt,bio:D.bio};save();theme();go('Home')}catch{alert('That file could not be read.')}}}
+};
+const rand=()=>crypto.getRandomValues(new Uint8Array(32));
+async function hash(v){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(D.salt),iterations:2e5},k,256))].join()}
+const theme=()=>document.documentElement.dataset.t=D.theme||'';
+function go(t){tab=t;V.onclick=V.oninput=null;views[t]();$('#n').innerHTML=Object.keys(views).map(k=>`<button class="${k===t?'on':''}">${k}</button>`).join('');window.scrollTo(0,0)}
+$('#n').onclick=ev=>{if(ev.target.tagName==='BUTTON')go(ev.target.textContent)};
+let fails=0,hidden=0;
+function lock(){$('#n').hidden=true;V.onclick=V.oninput=null;V.innerHTML=`<h1>Tabi is locked</h1><label>6-digit PIN<input id="u" type="password" inputmode="numeric" maxlength="6"></label>${D.bio?'<button class="go" id="fp">Unlock with fingerprint</button>':''}`;
+const open=()=>{fails=0;$('#n').hidden=false;go(tab)};
+$('#u').oninput=async ev=>{const i=ev.target;if(i.value.length<6)return;i.disabled=true;if(await hash(i.value)===D.pin)return open();setTimeout(()=>{i.disabled=false;i.value=''},++fails>4?30000:500)};
+if(D.bio)$('#fp').onclick=async()=>{try{await navigator.credentials.get({publicKey:{challenge:rand(),userVerification:'required',allowCredentials:[{type:'public-key',id:new Uint8Array(D.bio)}]}});open()}catch{}}}
+document.onvisibilitychange=()=>{if(document.hidden)hidden=Date.now();else if(D.pin&&Date.now()-hidden>60000)lock()};
+theme();if(D.pin)lock();else{$('#n').hidden=false;go('Home')}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
