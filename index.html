@@ -48,7 +48,7 @@ const L='Gotyme Leisure',over=B.reduce((s,x)=>s+(x.n!==L?Math.min(0,x.v):0),0),l
 const soon=dues().filter(x=>new Date(x.due)-new Date(today())<=6048e5);
 V.innerHTML=`${soon.length?`<p class="w">${soon.length} due within 7 days. See Bills.</p>`:''}<p class="m">Safe to spend from Leisure</p><div class="big ${l&&l.v+over<0?'w':''}">${p(l?l.v+over:0)}</div>${over?`<small class="w">Includes ${p(-over)} covering other overspending</small>`:''}
 <h2>Spending buckets</h2>${B.filter(x=>x.n!==L).map(x=>row(e(x.n),x.v<0?'Over by '+p(-x.v):p(x.v),x.v<0?'w':'')).join('')}
-<h2>Accounts</h2>${of('bank','stash').map(a=>row(e(a.n),p(bal(a.n)))).join('')}
+<h2>Accounts</h2><button onclick="go('Reconcile')">Reconcile an account</button>${of('bank','stash').map(a=>row(e(a.n),p(bal(a.n)))).join('')}
 <h2>Cards, amount owed</h2>${of('card').map(a=>row(e(a.n),p(-bal(a.n)))).join('')}
 <h2>Owed to you</h2>${of('person').map(a=>row(e(a.n),p(bal(a.n)))).join('')}`},
 Add(){const from=of('bank','stash','card','income','person'),to=of('expense','bank','stash','card','person');
@@ -80,7 +80,7 @@ Setup(){V.innerHTML=`<h1>Setup</h1><h2>Starting balances</h2><small>Real balance
 <h2>Payday rules</h2><small>One per line: account, amount or %, cutoff (15, 30 or blank)</small><textarea id="ru">${D.R.map(r=>[r.to,r.pc?r.pc+'%':r.amt??'',r.w||''].join(', ')).join('\n')}</textarea><button id="sr">Save rules</button>
 <h2>Lock</h2><label>New 6-digit PIN<input id="pn" type="password" inputmode="numeric" maxlength="6"></label><button id="sp">Set PIN</button><button id="bio" class="go">Use fingerprint to unlock</button>
 <h2>Theme</h2><select id="th"><option value="">Same as phone</option><option value="light">Day</option><option value="dark">Night</option></select>
-<h2>Backup</h2><button id="ex">Export backup</button><label>Import backup or starter file<input id="im" type="file" accept=".json"></label>`;
+<h2>Backup</h2><button onclick="excel()">Export to Excel</button><button id="ex">Export backup</button><label>Import backup or starter file<input id="im" type="file" accept=".json"></label>`;
 V.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const a=acc(i.dataset.o);a.o=(a.t==='card'?-1:1)*c(i.value);save()});
 $('#ad').onclick=()=>{const n=$('#nn').value.trim();if(!n||acc(n))return alert('Enter a new name.');D.A.push({n,t:$('#nt').value,o:0});save();go('Setup')};
 $('#sr').onclick=()=>{const R=[],bad=[];$('#ru').value.split('\n').filter(x=>x.trim()).forEach(line=>{const[to,v='',w='']=line.split(',').map(x=>x.trim());if(!acc(to))return bad.push(to);R.push({to,w:+w||0,...(v.endsWith('%')?{pc:parseFloat(v)}:{amt:v})})});if(bad.length)return alert('Unknown account: '+bad.join(', '));D.R=R;save();alert('Rules saved.')};
@@ -115,7 +115,7 @@ const onM=t=>$('#m').onchange=ev=>{month=ev.target.value||month;go(t)};
 Object.assign(views,{
 Cards(){const L=D.T.filter(x=>x.dt.startsWith(month)&&!x.s&&acc(x.f)?.t==='card'&&acc(x.to)?.t!=='stash');
 const sum=k=>Object.entries(L.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+x.a,o),{})).sort((a,b)=>b[1]-a[1]).map(([n,v])=>row(e(n),p(v))).join('')||'<p class="m">No card spending this month.</p>';
-V.innerHTML=`<h1>Credit cards</h1>${of('card').map(a=>{const d=cardDue(a);return row(`${e(a.n)}<br><small>Statement ${a.sd}, due ${a.dd}</small>`,`${p(d.amt)}<br><small>${d.amt?'due '+d.due:'nothing due'}</small>`)}).join('')}
+V.innerHTML=`<h1>Credit cards</h1><button class="go" onclick="go('Import')">Import a statement</button>${of('card').map(a=>{const d=cardDue(a);return row(`${e(a.n)}<br><small>Statement ${a.sd}, due ${a.dd}</small>`,`${p(d.amt)}<br><small>${d.amt?'due '+d.due:'nothing due'}</small>`)}).join('')}
 <h2>Spending</h2>${mIn()}<h2>Per card</h2>${sum('f')}<h2>Per category</h2>${sum('to')}
 <h2>Add or edit a card</h2>${fld('cn','Card name')}${fld('cs','Statement day','number')}${fld('cd','Due day','number')}<button class="go" id="ok">Save card</button>`;onM('Cards');
 $('#ok').onclick=()=>{const n=val('cn'),sd=+val('cs'),dd=+val('cd');if(!n||!(sd>0&&sd<32&&dd>0&&dd<32)||acc(n)&&acc(n).t!=='card')return alert('Enter a card name and days from 1 to 31.');acc(n)?Object.assign(acc(n),{sd,dd}):D.A.push({n,t:'card',o:0,sd,dd});save();go('Cards')}},
@@ -131,10 +131,66 @@ V.onclick=ev=>{const{c:k,x,g}=ev.target.dataset;if(k){const i=D.I.find(i=>i.id==
 $('#ok').onclick=()=>{const n=val('in'),amt=c(val('ia')),mo=+val('im'),start=val('is'),who=val('iw2')||val('iw');if(!n||!amt||!mo||!start)return alert('Fill in item, amount, months and first month.');if(!acc(who)&&who!=='Me')D.A.push({n:who,t:'person',o:0});D.I.push({id:Date.now(),n,card:val('ic'),amt,mo,start,who});save();go('Plan')};
 $('#go').onclick=()=>{const n=val('gn'),t=c(val('gt')),by=val('gb');if(!t||by<=today())return alert('Enter a target and a future date.');D.G=D.G.filter(g=>g.n!==n);D.G.push({id:Date.now(),n,t,by,base:bal(n)});save();go('Plan')}}
 });
+// stage 3
+const OPEN='2026-12-31',MO='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+const load=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('Connect to the internet once to load this tool.'))};document.head.append(s)});
+function parse(text,ym){const out=[],skip=[],[Y,M]=ym.split('-').map(Number);
+const DT=/^\s*(?:(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?|([A-Za-z]{3,9})\.? ?(\d{1,2})(?!\d)(?:,? ?20\d\d)?|(\d{1,2})[ -]([A-Za-z]{3})[a-z]*(?:[ -](?:20)?\d\d)?)\s+/;
+const AM=/(-|\()?\s*(?:PHP|₱)?\s*(-)?(\d[\d,]*\.\d\d)\)?\s*(CR|-)?\s*$/i;
+text.split('\n').forEach(line=>{const d=line.match(DT),a=line.match(AM);if(!d||!a){if(a)skip.push(line);return}
+const mo=d[1]?+d[1]:MO.indexOf((d[3]||d[6]).slice(0,3).toLowerCase())+1,dd=+(d[2]||d[4]||d[5]);if(!(mo>0&&mo<13&&dd>0&&dd<32))return skip.push(line);
+let desc=line.slice(d[0].length,a.index).trim(),n;while(n=desc.match(DT))desc=desc.slice(n[0].length);desc=desc.replace(/\d[\d -]{5,}\d/g,'').trim();
+out.push({dt:day(mo>M?Y-1:Y,mo-1,dd),d:desc,a:c(a[3]),cr:!!(a[1]||a[2]||a[4])||/payment/i.test(desc)})});return{out,skip}}
+const near=(a,b)=>Math.abs(new Date(a)-new Date(b))/864e5;
+function compare(card,lines,ym){const used=new Set(),miss=[],diff=[];let same=0,old=0;const sd=inM(ym,0,acc(card).sd),prev=inM(ym,-1,acc(card).sd);
+const mine=D.T.filter(x=>x.f===card||x.to===card),side=(x,l)=>l.cr?x.to===card:x.f===card;
+const rest=lines.filter(l=>{if(l.dt<=OPEN){old++;return false}const m=mine.filter(x=>!used.has(x)&&side(x,l)&&x.a===l.a&&near(x.dt,l.dt)<=5).sort((a,b)=>near(a.dt,l.dt)-near(b.dt,l.dt))[0];if(m){used.add(m);m.r=1;m.s=false;same++;return false}return true});
+rest.forEach(l=>{const m=mine.find(x=>!used.has(x)&&side(x,l)&&near(x.dt,l.dt)<=3&&Math.abs(x.a-l.a)<=l.a*.05);if(m){used.add(m);diff.push({l,m})}else miss.push(l)});
+const extra=mine.filter(x=>!used.has(x)&&!x.r&&!x.s&&x.f===card&&x.dt>prev&&x.dt<=sd);save();return{miss,diff,extra,same,old}}
+let pick={card:'',ym:today().slice(0,7)};
+const xp=m=>alert(m.message||'That did not work.');
+async function readFile(file){if(/pdf$/i.test(file.name)){const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await load(B+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';
+const data=new Uint8Array(await file.arrayBuffer());let password='',pdf;for(;;){try{pdf=await pdfjsLib.getDocument({data:data.slice(),password,isEvalSupported:false}).promise;break}catch(er){if(er.name!=='PasswordException')throw er;password=prompt('PDF password');if(!password)throw Error('Cancelled.')}}
+let text='';for(let i=1;i<=pdf.numPages;i++){const rows={};(await(await pdf.getPage(i)).getTextContent()).items.forEach(t=>{if(t.str.trim())(rows[Math.round(t.transform[5]/3)]=rows[Math.round(t.transform[5]/3)]||[]).push(t)});Object.keys(rows).sort((a,b)=>b-a).forEach(k=>text+=rows[k].sort((a,b)=>a.transform[4]-b.transform[4]).map(t=>t.str).join(' ')+'\n')}return text}
+await load('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');return(await Tesseract.recognize(file,'eng')).data.text}
+function review(R,skip){const cats=s=>opt(of('expense','person'),s);
+$('#res').innerHTML=`<p>${R.same} lines already match.${R.old?` ${R.old} dated 2026 or earlier were skipped, as they belong in your starting balance.`:''}</p>
+<h2>On the statement, not in the app</h2>${R.miss.map((l,i)=>`<div class="r"><label style="margin:0"><input type="checkbox" data-add="${i}" style="width:auto"> ${l.dt} ${e(l.d)}<br>${p(l.cr?-l.a:l.a)}</label>${l.cr?'<small>payment or credit</small>':`<select data-cat="${i}" style="width:45%">${cats(guess(l.d)||'Personal - Leisure')}</select>`}</div>`).join('')||'<p class="m">None.</p>'}
+<h2>Amounts that differ</h2>${R.diff.map((x,i)=>`<label><input type="checkbox" data-dif="${i}" style="width:auto"> ${e(x.l.d)}: app ${p(x.m.a)}, statement ${p(x.l.a)}. Use statement.</label>`).join('')||'<p class="m">None.</p>'}
+<h2>In the app, not on the statement</h2><small>It may post next month. Tick only to delete.</small>${R.extra.map((x,i)=>`<label><input type="checkbox" data-del="${i}" style="width:auto"> ${x.dt} ${e(x.d||x.to)} ${p(x.a)}</label>`).join('')||'<p class="m">None.</p>'}
+${skip.length?`<details><summary>${skip.length} lines with amounts I did not read</summary><small>${skip.map(e).join('<br>')}</small></details>`:''}<button class="go" id="ap">Apply ticked</button>`;
+$('#ap').onclick=()=>{const card=pick.card,on=k=>[...V.querySelectorAll(`[data-${k}]:checked`)];let id=Date.now();
+on('add').forEach(i=>{const n=i.dataset.add,l=R.miss[n],o={id:id++,dt:l.dt,d:l.d,a:l.a,s:false,b:'',r:1};
+if(l.cr)Object.assign(o,/payment/i.test(l.d)?{f:'CIMB'}:{f:'Other income'},{to:card});else{const m=pick.ym,ins=active(m).find(x=>x.card===card&&x.amt===l.a&&!posted('ins',x.id,m));
+if(ins)Object.assign(o,{f:card,to:ins.who==='Me'?'Installments':ins.who,ins:ins.id,m});else{const to=V.querySelector(`[data-cat="${n}"]`).value;Object.assign(o,{f:card,to,b:acc(to).t==='person'?'':bucketFor(to)})}}D.T.push(o)});
+on('dif').forEach(i=>{const x=R.diff[i.dataset.dif];x.m.a=x.l.a;x.m.r=1});const del=on('del').map(i=>R.extra[i.dataset.del]);D.T=D.T.filter(x=>!del.includes(x));save();alert('Statement updated.');go('Cards')}}
+Object.assign(views,{
+Import(){pick.card=pick.card||of('card')[0].n;V.innerHTML=`<h1>Import a statement</h1><label>Card<select id="cd">${opt(of('card'),pick.card)}</select></label><label>Statement month<input type="month" id="sm" value="${pick.ym}"></label><label>PDF or screenshot<input type="file" id="fi" accept=".pdf,image/*"></label><small>The file is read on this phone and is not saved. Crop personal details out of screenshots.</small><div id="res"></div>`;
+$('#fi').onchange=async ev=>{const file=ev.target.files[0];if(!file)return;pick={card:$('#cd').value,ym:$('#sm').value};$('#res').textContent='Reading…';try{const{out,skip}=parse(await readFile(file),pick.ym);if(!out.length){$('#res').innerHTML=`<p class="w">No transaction lines found.</p><small>${skip.map(e).join('<br>')}</small>`;return}review(compare(pick.card,out,pick.ym),skip)}catch(er){$('#res').textContent='';xp(er)}}},
+Reconcile(){const list=of('bank','stash','card','person');let n=filter&&list.some(a=>a.n===filter)?filter:list[0].n;const a=acc(n),sign=a.t==='card'?-1:1,app=sign*bal(n);
+const open=D.T.filter(x=>(x.f===n||x.to===n)&&!x.r);
+const hint=a.t==='stash'?`Card statements due: ${p(of('card').reduce((s,k)=>s+cardDue(k).amt,0))}`:a.b?`Card swipes still to move to CIMB: ${p(pend(n))}`:a.t==='card'?`Latest statement still due: ${p(cardDue(a).amt)}`:'';
+V.innerHTML=`<h1>Reconcile</h1><select id="ra">${opt(list,n)}</select>${row(a.t==='card'?'Owed, per app':'Balance, per app',p(app))}<small>${hint}</small>${fld('ac','Actual balance today','number')}<div id="dv"></div><h2>Not yet checked</h2><small>Tick lines you can see in your bank or wallet history.</small>${open.reverse().map(x=>`<label><input type="checkbox" data-r="${x.id}" style="width:auto"> ${x.dt} ${e(x.d||x.to)} ${p(x.f===n?-x.a:x.a)}${x.s?' (scheduled)':''}</label>`).join('')}`;
+$('#ra').onchange=ev=>{filter=ev.target.value;go('Reconcile')};
+V.onchange=ev=>{const id=ev.target.dataset.r;if(id){const x=D.T.find(t=>t.id==id);x.r=ev.target.checked?1:0;if(x.r&&x.s){x.s=false;save();return go('Reconcile')}save()}};
+$('#ac').oninput=ev=>{const d=c(ev.target.value)-app,box=$('#dv');if(!ev.target.value)return box.innerHTML='';if(!d)return box.innerHTML='<p>Matched.</p>';
+const hit=D.T.filter(x=>(x.f===n||x.to===n)&&(x.a===Math.abs(d)||x.a*2===Math.abs(d))).slice(-4);
+box.innerHTML=`<p class="w">Difference: ${p(d)}</p>${hit.length?'<small>Check these (missing, doubled or reversed):<br>'+hit.map(x=>`${x.dt} ${e(x.d||x.to)} ${p(x.a)}`).join('<br>')+'</small>':''}${fld('why','Only if you cannot trace it: why?')}<button id="adj">Record as unreconciled</button>`;
+$('#adj').onclick=()=>{const why=val('why');if(!why)return alert('Write a short note first.');if(!confirm(`Record ${p(d)} as unreconciled?`))return;if(!acc('Unreconciled'))D.A.push({n:'Unreconciled',t:'expense',o:0});const up=d*sign>0;txn({f:up?'Unreconciled':n,to:up?n:'Unreconciled',a:Math.abs(d),d:why,r:1});go('Reconcile')}}},
+});
+async function excel(){try{await load('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const W=XLSX.utils.book_new(),add=(n,rows)=>XLSX.utils.book_append_sheet(W,XLSX.utils.aoa_to_sheet(rows),n),done=D.T.filter(x=>!x.s).sort((a,b)=>a.dt.localeCompare(b.dt));
+const money=of('bank','stash','card'),head=['Document #','Date','Account','Category','Description','Amount'],mv=[],cc=[];
+money.forEach(a=>{if(a.o)(a.t==='card'?cc:mv).push(['',OPEN,a.n,'Initialization','Initialization - '+a.n,a.t==='card'?-a.o/100:a.o/100])});
+done.forEach((x,i)=>[[x.f,-1,x.to],[x.to,1,x.f]].forEach(([n,s,other])=>{const t=acc(n)?.t;if(t==='card')cc.push([300001+i,x.dt,n,other,x.d,-s*x.a/100]);else if(t==='bank'||t==='stash')mv.push([100001+i,x.dt,n,other,x.d,s*x.a/100])}));
+add('GL Sheet',[['Account','Balance'],...of('bank','stash').map(a=>[a.n,bal(a.n)/100]),[],['Credit card','Owed'],...of('card').map(a=>[a.n,-bal(a.n)/100]),[],['Owed to you',''],...of('person').map(a=>[a.n,bal(a.n)/100])]);
+add('Movement',[head,...mv]);add('Credit Card Details',[head.map(h=>h==='Date'?'Transaction Date':h),...cc]);
+add('Installments',[['Item','Card','Who pays','Monthly','Months','First month'],...D.I.map(i=>[i.n,i.card,i.who,i.amt/100,i.mo,i.start])]);
+add('Bills',[['Bill','Month','Date paid','Amount','Paid from'],...done.filter(x=>x.bill).map(x=>[x.d,x.m,x.dt,x.a/100,x.f])]);
+XLSX.writeFile(W,'Tabi_'+today()+'.xlsx')}catch(er){xp(er)}}
 const rand=()=>crypto.getRandomValues(new Uint8Array(32));
 async function hash(v){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(D.salt),iterations:2e5},k,256))].join()}
 const theme=()=>document.documentElement.dataset.t=D.theme||'';
-function go(t){mig();tab=t;V.onclick=V.oninput=null;views[t]();$('#n').innerHTML=['Home','Add','List','Payday','Cards','Bills','Plan','Setup'].map(k=>`<button class="${k===t?'on':''}">${k}</button>`).join('');window.scrollTo(0,0)}
+function go(t){mig();tab=t;V.onclick=V.oninput=V.onchange=null;views[t]();$('#n').innerHTML=['Home','Add','List','Payday','Cards','Bills','Plan','Setup'].map(k=>`<button class="${k===t?'on':''}">${k}</button>`).join('');window.scrollTo(0,0)}
 $('#n').onclick=ev=>{if(ev.target.tagName==='BUTTON')go(ev.target.textContent)};
 let fails=0,hidden=0;
 function lock(){$('#n').hidden=true;V.onclick=V.oninput=null;V.innerHTML=`<h1>Tabi is locked</h1><label>6-digit PIN<input id="u" type="password" inputmode="numeric" maxlength="6"></label>${D.bio?'<button class="go" id="fp">Unlock with fingerprint</button>':''}`;
