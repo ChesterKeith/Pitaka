@@ -1,20 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tabi</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#f7f8f6;--card:#fff;--ink:#16211d;--mute:#66726c;--line:#e0e5e1;--leaf:#2f6b55;--on:#fff;--warn:#b4462f;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#101815;--card:#18221e;--ink:#e8eeea;--mute:#96a39c;--line:#2a3630;--leaf:#7cc3a4;--on:#0f1a15;--warn:#f09a83;color-scheme:dark}}
-:root[data-t=dark]{--bg:#101815;--card:#18221e;--ink:#e8eeea;--mute:#96a39c;--line:#2a3630;--leaf:#7cc3a4;--on:#0f1a15;--warn:#f09a83;color-scheme:dark}
-[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 16px 90px}
-main{max-width:520px;margin:auto}h1{font-size:1.3rem}h2{font-size:1rem;margin:24px 0 4px}
-.big{font-size:2.6rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.r{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}small,.m{color:var(--mute)}.w{color:var(--warn)}
-input,select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}
-label{display:block;margin:10px 0;font-size:.85rem;color:var(--mute)}label>*{margin-top:4px;color:var(--ink)}
-button{cursor:pointer}.go{background:var(--leaf);color:var(--on);border:0;font-weight:600;margin-top:10px}
-.s{width:auto;padding:4px 10px;font-size:.85rem}textarea{min-height:110px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{font-size:.72rem;padding:12px 0;border:0;border-radius:0;color:var(--mute)}nav .on{color:var(--leaf);font-weight:700}
-</style></head><body><main id="v"></main><nav id="n" hidden></nav>
+:root{--bg:#fbf6f3;--card:#fff;--ink:#22302f;--mute:#6d7a79;--line:#efe5df;--leaf:#2f7f7e;--on:#fff;--warn:#b8454b;--hero:#bbded6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#121a1a;--card:#1b2525;--ink:#e9f0ef;--mute:#98a8a6;--line:#2b3938;--leaf:#61c0bf;--on:#0d1918;--warn:#ffb6b9;--hero:#234342;color-scheme:dark}}
+:root[data-t=dark]{--bg:#121a1a;--card:#1b2525;--ink:#e9f0ef;--mute:#98a8a6;--line:#2b3938;--leaf:#61c0bf;--on:#0d1918;--warn:#ffb6b9;--hero:#234342;color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 62px) 16px 100px}
+main{max-width:520px;margin:auto}h1{font-size:1.3rem}h2{font-size:.95rem;margin:14px 4px 6px}small,.m{color:var(--mute)}.w,button.w{color:var(--warn)}
+.c{background:var(--card);border-radius:18px;padding:4px 14px 10px;margin:12px 0}.hero{background:var(--hero);padding:20px}.big{font-size:2.5rem;font-weight:700}
+.r{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.r:last-of-type{border:0}.i{width:28px;text-align:center}.g{flex:1;min-width:0}.r b{text-align:right;font-weight:600}em{display:inline-block;width:12px;height:12px;border-radius:4px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;margin:10px 0}.bar i{width:100%;height:8px;background:var(--line);border-radius:8px}.bar u{display:block;height:8px;background:#61c0bf;border-radius:8px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;margin-top:6px}label{display:block;margin:10px 0;font-size:.85rem;color:var(--mute)}label>*{color:var(--ink)}
+button{cursor:pointer}.go{background:var(--leaf);color:var(--on);border:0;font-weight:600}.s{width:auto;padding:4px 10px;font-size:.8rem}summary{padding:10px 0;font-weight:600;cursor:pointer}
+.amt{font-size:2.4rem;text-align:center;font-weight:700}.seg{display:flex;gap:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{width:auto;border-radius:99px;margin:0;font-size:.9rem}.seg .on,.chips .on{background:var(--leaf);color:var(--on)}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;z-index:2}header button{width:44px;margin:0;border:0;font-size:1.3rem}
+aside{position:fixed;top:0;bottom:0;left:0;width:250px;background:var(--card);padding:calc(env(safe-area-inset-top) + 16px) 12px;transform:translateX(-100%);transition:transform .2s;z-index:4;overflow:auto}aside.open{transform:none}aside button{border:0;text-align:left}aside .on{background:var(--hero)}
+#sc{position:fixed;inset:0;background:#0007;z-index:3}#fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:58px;height:58px;border-radius:50%;background:var(--leaf);color:var(--on);border:0;font-size:2rem;padding:0;z-index:2}
+dialog{width:min(92vw,440px);max-height:85vh;border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:16px}dialog::backdrop{background:#0008}
+#ts{position:fixed;left:16px;right:90px;bottom:calc(env(safe-area-inset-bottom) + 24px);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;z-index:5}
+</style></head><body><main id="v"></main><div id="n" hidden></div><dialog id="dg"></dialog><div id="ts" hidden></div>
 <script>
 const K='tabi1',$=s=>document.querySelector(s),V=$('#v');
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -187,11 +190,90 @@ add('Movement',[head,...mv]);add('Credit Card Details',[head.map(h=>h==='Date'?'
 add('Installments',[['Item','Card','Who pays','Monthly','Months','First month'],...D.I.map(i=>[i.n,i.card,i.who,i.amt/100,i.mo,i.start])]);
 add('Bills',[['Bill','Month','Date paid','Amount','Paid from'],...done.filter(x=>x.bill).map(x=>[x.d,x.m,x.dt,x.a/100,x.f])]);
 XLSX.writeFile(W,'Tabi_'+today()+'.xlsx')}catch(er){xp(er)}}
+function wireSetup(){$('#sp').onclick=async()=>{const v=$('#pn').value;if(!/^\d{6}$/.test(v))return alert('Use exactly 6 digits.');D.salt=crypto.randomUUID();D.pin=await hash(v);save();alert('PIN set.')};
+$('#bio').onclick=async()=>{if(!D.pin)return alert('Set a PIN first as your fallback.');try{const k=await navigator.credentials.create({publicKey:{challenge:rand(),rp:{name:'Tabi'},user:{id:rand(),name:'me',displayName:'me'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});D.bio=[...new Uint8Array(k.rawId)];save();alert('Fingerprint unlock is on.')}catch{alert('Fingerprint setup did not finish. Your PIN still works.')}};
+$('#th').value=D.theme;$('#th').onchange=ev=>{D.theme=ev.target.value;save();theme()};
+$('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...D,pin:'',salt:'',bio:null})],{type:'application/json'}));a.download='tabi-backup-'+today()+'.json';a.click()};
+$('#im').onchange=async ev=>{try{const j=JSON.parse(await ev.target.files[0].text());if(j.merge){mig();j.people.forEach(n=>acc(n)||D.A.push({n,t:'person',o:0}));for(const k of['BL','I'])j[k].forEach(x=>D[k].some(y=>y.id===x.id)||D[k].push(x));save();return go('Bills')}if(!j.A||!confirm('Replace current data with this file?'))return;D={...j,pin:D.pin,salt:D.salt,bio:D.bio};save();theme();go('Home')}catch{alert('That file could not be read.')}}}
+// ui refresh
+const COL=['#61c0bf','#ffb6b9','#bbded6','#f6c28b','#a7b8e8','#d5a6d8','#9fcf8a','#c9bfb5'];
+const EM=[[/grocer/i,'🛒'],[/dine|food/i,'🍜'],[/transport/i,'🚌'],[/travel/i,'✈️'],[/shop/i,'🛍️'],[/bill|install/i,'🧾'],[/family/i,'🏠'],[/activ|leisure/i,'🎉']];
+const ic=n=>{const a=acc(n);return a?.i||(a?.t==='person'?'🤝':a?.t==='card'?'💳':a?.t==='income'?'💰':a?.t==='bank'||a?.t==='stash'?'🏦':(EM.find(x=>x[0].test(n))||[0,'📌'])[1])};
+const LOCKED=['CIMB','Gotyme Leisure','Gotyme Partner Allowance','Gotyme Work Allowance','ShopeePay','RCBC Savings','BDO Payroll','Salary','Bonus','Other income','Installments','Bills','Unreconciled'];
+const head=t=>`<h2>${t}</h2>`,card=h=>`<div class="c">${h}</div>`,none=m=>`<p class="m">${m}</p>`;
+const item=(icon,a,sub,b,attr='')=>`<div class="r" ${attr}><span class="i">${icon}</span><span class="g">${e(a)}<br><small>${sub}</small></span><b>${b}</b></div>`;
+function toast(m,snap){const t=$('#ts');t.innerHTML=`${e(m)} ${snap?'<button class="s">Undo</button>':''}`;t.hidden=false;if(snap)t.querySelector('button').onclick=()=>{D=JSON.parse(snap);save();t.hidden=true;go(tab)};clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,5000)}
+function sheet(title,F,ok,del){const d=$('#dg');d.innerHTML=`<h2>${title}</h2>${F.map(([k,l,v='',o])=>`<label>${l}${o?`<select data-k="${k}">${o.map(x=>`<option ${x==v?'selected':''}>${e(x)}</option>`).join('')}</select>`:`<input data-k="${k}" value="${e(v)}" ${/date|month/.test(k)?`type="${/date/.test(k)?'date':'month'}"`:''}>`}</label>`).join('')}<button class="go" id="sok">Save</button>${del?'<button id="sdel" class="w">Delete</button>':''}<button id="sx">Cancel</button>`;
+const done=(f,m)=>{const snap=JSON.stringify(D);if(f()===false)return;save();d.close();go(tab);toast(m,snap)};
+d.querySelector('#sok').onclick=()=>done(()=>ok(Object.fromEntries([...d.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value.trim()]))),'Saved');
+if(del)d.querySelector('#sdel').onclick=()=>done(del,'Deleted');d.querySelector('#sx').onclick=()=>d.close();d.showModal()}
+const bad=m=>{alert(m);return false},dd=v=>+v>0&&+v<32;
+const names=(...t)=>of(...t).map(a=>a.n);
+function ren(o,n){D.T.forEach(x=>['f','to','b'].forEach(k=>x[k]===o&&(x[k]=n)));[[D.R,'to'],[D.BL,'acct'],[D.I,'card'],[D.I,'who'],[D.G,'n'],[D.A,'n']].forEach(([L,k])=>L.forEach(x=>x[k]===o&&(x[k]=n)))}
+const TY={'Bank or e-wallet':'bank','Spending bucket':'bank','Credit card':'card',Category:'expense',Person:'person'};
+function editAcc(n,type){const a=acc(n),t=a?a.t:TY[type],money=['bank','stash','card'].includes(t),lk=a&&LOCKED.includes(n);
+const F=lk?[]:[['n','Name',n||'']];if(money)F.push(['o',t==='card'?'Amount owed on Dec 31':'Balance on Dec 31',a?(t==='card'?-a.o:a.o)/100:0]);else F.push(['i','Emoji',a?.i||'']);
+if(t==='card')F.push(['sd','Statement day',a?.sd||1],['due','Due day',a?.dd||15]);if(t==='bank')F.push(['b','Spending bucket',a?.b||type==='Spending bucket'?'Yes':'No',['No','Yes']]);
+sheet(a?e(n):'New '+type.toLowerCase(),F,v=>{const nn=lk?n:v.n;if(!nn||nn!==n&&acc(nn))return bad('Use a new, unused name.');if(t==='card'&&!(dd(v.sd)&&dd(v.due)))return bad('Days must be 1 to 31.');let x=a;if(!x){x={n:nn,t,o:0};D.A.push(x)}else if(nn!==n)ren(n,nn);if(money)x.o=(t==='card'?-1:1)*c(v.o);else x.i=v.i;if(t==='card'){x.sd=+v.sd;x.dd=+v.due}if(t==='bank')x.b=v.b==='Yes'?1:0},
+a&&!lk?()=>{if(D.T.some(x=>x.f===n||x.to===n)||D.R.some(r=>r.to===n)||D.BL.some(b=>b.acct===n)||D.I.some(i=>i.card===n||i.who===n))return bad('This is in use, so it cannot be deleted.');D.A=D.A.filter(x=>x!==a)}:null)}
+const upsert=(L,x,v)=>x?Object.assign(x,v):L.push({id:Date.now(),...v});
+const drop=(k,x)=>x?()=>{D[k]=D[k].filter(y=>y!==x)}:null;
+const EDIT={
+R(i){const r=D.R[i];sheet('Payday rule',[['to','Goes to',r?.to,names('bank','stash','expense')],['v','Amount or %',r?(r.pc?r.pc+'%':r.amt):''],['w','Payday',r?.w?String(r.w):'Both',['Both','15','30']],['note','Note',r?.note||'']],v=>{const x={to:v.to,w:+v.w||0,note:v.note,...(v.v.endsWith('%')?{pc:parseFloat(v.v)}:{amt:v.v})};r?D.R[i]=x:D.R.push(x)},r?()=>{D.R.splice(i,1)}:null)},
+BL(i){const b=D.BL[i];sheet('Bill',[['n','Name',b?.n],['a','Usual amount',b?b.a/100:''],['bd','Billed day',b?.bd],['dd','Due day',b?.dd],['acct','Paid with',b?.acct||'Gotyme Bills',names('bank','card')]],v=>{if(!v.n||!dd(v.bd)||!dd(v.dd))return bad('Enter a name and both days.');upsert(D.BL,b,{...v,a:c(v.a),bd:+v.bd,dd:+v.dd})},drop('BL',b))},
+I(i){const x=D.I[i];sheet('Installment',[['n','Item',x?.n],['card','Card',x?.card,names('card')],['amt','Monthly payment',x?x.amt/100:''],['mo','Number of months',x?.mo],['month','First month',x?.start],['who','Who pays',x?.who||'Me',['Me',...names('person')]]],v=>{if(!v.n||!c(v.amt)||!+v.mo||!v.month)return bad('Fill in every field.');upsert(D.I,x,{n:v.n,card:v.card,amt:c(v.amt),mo:+v.mo,start:v.month,who:v.who})},drop('I',x))},
+G(i){const g=D.G[i];sheet('Target fund',[['n','Fund',g?.n||'Tonik Travel Fund',names('bank')],['t','Target amount',g?g.t/100:''],['date','Needed by',g?.by]],v=>{if(!c(v.t)||v.date<=today())return bad('Enter a target and a future date.');upsert(D.G,g,{n:v.n,t:c(v.t),by:v.date,base:g&&g.n===v.n?g.base:bal(v.n)})},drop('G',g))},
+T(id){const x=D.T.find(t=>t.id==id),all=names('bank','stash','card','income','person','expense');sheet('Transaction',[['date','Date',x.dt],['d','Description',x.d],['a','Amount',x.a/100],['f','From',x.f,all],['to','To',x.to,all],['s','Status',x.s?'Scheduled':'Paid',['Paid','Scheduled']]],v=>{if(!c(v.a)||v.f===v.to)return bad('Check the amount and accounts.');const sw=acc(v.f).t==='card'&&acc(v.to).t==='expense';Object.assign(x,{dt:v.date,d:v.d,a:c(v.a),f:v.f,to:v.to,s:v.s==='Scheduled',b:sw?x.b||bucketFor(v.to):''})},()=>{D.T=D.T.filter(t=>t!==x)})}};
+const tx=x=>{const inc=['income','person'].includes(acc(x.f)?.t),out=['expense','person'].includes(acc(x.to)?.t);return item(ic(inc?x.f:x.to),x.d||x.to,`${e(x.f)} → ${e(x.to)}${x.s?' · scheduled':''}`,p(filter?(x.f===filter?-x.a:x.a):out?-x.a:x.a),`data-t="${x.id}"`)};
+const spent=m=>D.T.filter(x=>!x.s&&x.dt.startsWith(m)&&acc(x.to)?.t==='expense'&&x.to!=='Unreconciled');
+const totals=(L,k)=>Object.entries(L.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+x.a,o),{})).sort((a,b)=>b[1]-a[1]);
+function donut(L){const T=L.reduce((s,x)=>s+x[1],0);if(!T)return none('No spending yet this month.');let at=25;
+return`<svg viewBox="0 0 42 42" style="width:170px;display:block;margin:auto">${L.map(([n,v],i)=>{const q=v/T*100,s=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${COL[i%8]}" stroke-width="7" stroke-dasharray="${q} ${100-q}" stroke-dashoffset="${at}"/>`;at-=q;return s}).join('')}</svg><p style="text-align:center"><b>${p(T)}</b></p>${L.map(([n,v],i)=>item(`<em style="background:${COL[i%8]}"></em>`,n,Math.round(v/T*100)+'%',p(v))).join('')}`}
+let mode='Expense',pickTo='',group='All';
+Object.assign(views,{
+Home(){const L='Gotyme Leisure',B=D.A.filter(a=>a.b).map(a=>({n:a.n,v:bal(a.n)-pend(a.n)})),over=B.reduce((s,x)=>s+(x.n!==L?Math.min(0,x.v):0),0),safe=(B.find(x=>x.n===L)?.v||0)+over,max=Math.max(1,...B.map(x=>x.v)),due=dues().slice(0,3),sp=totals(spent(today().slice(0,7)),'to').slice(0,5);
+V.innerHTML=`<div class="c hero"><small>Safe to spend</small><div class="big">${p(safe)}</div>${over?`<small>${p(-over)} is covering overspending</small>`:''}</div>
+${card('<h2>Buckets</h2>'+B.filter(x=>x.n!==L).map(x=>`<div class="bar"><span>${e(x.n.replace('Gotyme ',''))}</span><b class="${x.v<0?'w':''}">${p(x.v)}</b><i><u style="width:${Math.max(0,x.v)/max*100}%"></u></i></div>`).join(''))}
+${card('<h2>This month</h2>'+donut(sp))}${card('<h2>Coming up</h2>'+(due.map(x=>item('📅',x.n,when(x.due),p(x.amt),'data-go="Bills"')).join('')||none('Nothing due.')))}`;
+V.onclick=ev=>{const r=ev.target.closest('[data-go]');if(r)go(r.dataset.go)}},
+Add(){const M=names('bank','stash'),from=mode==='Received'?names('income','person'):mode==='Expense'?names('bank','stash','card'):M,to=mode==='Expense'?names('expense','person').filter(n=>n!=='Unreconciled'):names('bank','stash',...[]).concat(mode==='Transfer'?names('card'):[]);
+if(!to.includes(pickTo))pickTo=mode==='Expense'?to[0]:mode==='Received'?'Gotyme Leisure':'CIMB';
+V.innerHTML=`<div class="seg">${['Expense','Transfer','Received'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m}</button>`).join('')}</div><input id="a" class="amt" inputmode="decimal" placeholder="₱0.00"><input id="ds" placeholder="What was it for?">
+<label>${mode==='Expense'?'Paid with':'From'}<select id="f">${opt(from.map(n=>({n})),mode==='Received'?'':D.last||'Gotyme Leisure')}</select></label>
+${mode==='Expense'?`<div class="chips">${to.map(n=>`<button data-to="${e(n)}" class="${n===pickTo?'on':''}">${ic(n)} ${e(n)}</button>`).join('')}</div>`:`<label>To<select id="t">${opt(to.map(n=>({n})),pickTo)}</select></label>`}
+<label id="bw">Take from bucket<select id="b">${opt(D.A.filter(a=>a.b),bucketFor(pickTo))}</select></label><label>Date<input id="d" type="date" value="${today()}"></label><button class="go" id="ok">Save</button>`;
+const show=()=>$('#bw').hidden=!(mode==='Expense'&&acc($('#f').value)?.t==='card'&&acc(pickTo)?.t==='expense');show();$('#f').onchange=show;if($('#t'))$('#t').onchange=ev=>pickTo=ev.target.value;
+const mark=n=>{pickTo=n;V.querySelectorAll('[data-to]').forEach(k=>k.className=k.dataset.to===n?'on':'');$('#b').value=bucketFor(n);show()};
+$('#ds').onchange=ev=>{const g=guess(ev.target.value);if(g&&mode==='Expense')mark(g)};
+V.onclick=ev=>{const{m,to:t}=ev.target.dataset;if(m){mode=m;go('Add')}else if(t)mark(t)};
+$('#ok').onclick=()=>{const a=c($('#a').value),f=$('#f').value,t=mode==='Expense'?pickTo:$('#t').value,dt=$('#d').value;if(!a||f===t)return alert('Enter an amount and two different accounts.');const snap=JSON.stringify(D);if(mode!=='Received')D.last=f;txn({f,to:t,a,dt,d:$('#ds').value.trim(),s:dt>today(),b:$('#bw').hidden?'':$('#b').value});go('Add');toast('Saved '+p(a),snap)}},
+List(){const L=D.T.filter(x=>!filter||x.f===filter||x.to===filter).sort((a,b)=>b.dt.localeCompare(a.dt)||b.id-a.id),days=[...new Set(L.map(x=>x.dt))];
+V.innerHTML=`<select id="fl"><option value="">All accounts</option>${opt(D.A,filter)}</select>${days.map(d=>head(new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'}))+card(L.filter(x=>x.dt===d).map(tx).join(''))).join('')||none('No transactions yet. Tap + to add one.')}`;
+$('#fl').onchange=ev=>{filter=ev.target.value;go('List')};V.onclick=ev=>{const r=ev.target.closest('[data-t]');if(r)EDIT.T(r.dataset.t)}},
+Reports(){const all=spent(month),groups=['All',...new Set(of('expense').map(a=>a.n.split(' - ')[0]))],L=all.filter(x=>group==='All'||x.to.split(' - ')[0]===group),cs=D.T.filter(x=>!x.s&&x.dt.startsWith(month)&&acc(x.f)?.t==='card'&&acc(x.to)?.t!=='stash');
+const bals=(t,s)=>of(...t).map(a=>item(ic(a.n),a.n,'',p(s*bal(a.n)))).join('');
+V.innerHTML=`${mIn()}<label>Group<select id="gr">${groups.map(g=>`<option ${g===group?'selected':''}>${e(g)}</option>`).join('')}</select></label>${card(donut(totals(L,'to')))}${head('Card spending')}${card(totals(cs,'f').map(([n,v])=>item('💳',n,'',p(v))).join('')||none('None this month.'))}${head('Accounts')}${card(bals(['bank','stash'],1))}${head('Cards owed')}${card(bals(['card'],-1))}${head('Owed to you')}${card(bals(['person'],1))}`;
+onM('Reports');$('#gr').onchange=ev=>{group=ev.target.value;go('Reports')}},
+Cards(){V.innerHTML=`<button class="go" data-go="Import">Import a statement</button>${card(of('card').map(a=>{const d=cardDue(a);return item('💳',a.n,d.amt?'due '+d.due:'nothing due',p(d.amt))}).join(''))}`;V.onclick=ev=>{if(ev.target.dataset.go)go('Import')}},
+Bills(){const L=dues();V.innerHTML=card(L.map((x,i)=>item(x.bill?'🧾':'💳',x.n,`${x.due}, ${when(x.due)}`,p(x.amt),`data-i="${i}"`)).join('')||none('Nothing due.'))+none('Tap a line to mark it paid.');
+V.onclick=ev=>{const r=ev.target.closest('[data-i]');if(!r)return;const d=L[r.dataset.i];sheet(e(d.n),[['a','Amount paid',d.amt/100]],v=>{const a=c(v.a);if(!a)return bad('Enter the amount.');d.bill?txn({f:d.bill.acct,to:'Bills',a,d:d.n,bill:d.bill.id,m:d.m,b:acc(d.bill.acct).t==='card'?'Gotyme Bills':''}):txn({f:'CIMB',to:d.card,a,d:d.n+' payment'})})}},
+Plan(){V.innerHTML=mIn()+card(active(month).map(i=>item('🗓️',i.n,`${e(i.card)} · ${e(i.who)}`,`${p(i.amt)}<br>${posted('ins',i.id,month)?'<small>on card</small>':`<button class="s" data-c="${i.id}">Add to card</button>`}`)).join('')||none('No installments this month.'));onM('Plan');
+V.onclick=ev=>{const k=ev.target.dataset.c;if(!k)return;const i=D.I.find(i=>i.id==k),snap=JSON.stringify(D);txn({f:i.card,to:i.who==='Me'?'Installments':i.who,a:i.amt,d:i.n,ins:i.id,m:month,dt:month===today().slice(0,7)?today():month+'-01',s:month>today().slice(0,7)});go('Plan');toast('Added to card',snap)}},
+Setup(){const sec=(t,rows,add)=>`<details class="c"><summary>${t}</summary>${rows}<button data-new="${add}">+ Add</button></details>`;
+const acs=(f,add)=>D.A.filter(f).map(a=>item(ic(a.n),a.n,'',['bank','stash','card'].includes(a.t)?p(a.t==='card'?-a.o:a.o):'',`data-n="${e(a.n)}"`)).join('');
+const list=(k,f)=>D[k].map((x,i)=>item(...f(x),`data-e="${k}:${i}"`)).join('');
+V.innerHTML=sec('Banks and wallets',acs(a=>(a.t==='bank'&&!a.b)||a.t==='stash'),'Bank or e-wallet')+sec('Spending buckets',acs(a=>a.b),'Spending bucket')+sec('Credit cards',acs(a=>a.t==='card'),'Credit card')+sec('Categories',acs(a=>a.t==='expense'),'Category')+sec('People',acs(a=>a.t==='person'),'Person')
++sec('Payday rules',list('R',r=>['💵',r.to,(r.w||'Both paydays')+' '+e(r.note||''),r.pc?r.pc+'%':e(r.amt||'ask')]),'R')+sec('Bills',list('BL',b=>['🧾',b.n,`billed ${b.bd}, due ${b.dd}`,p(b.a)]),'BL')+sec('Installments',list('I',i=>['🗓️',i.n,e(i.card),p(i.amt)]),'I')+sec('Target funds',list('G',g=>['🎯',g.n,'by '+g.by,p(g.t)]),'G')
++card(`<label>New 6-digit PIN<input id="pn" type="password" inputmode="numeric" maxlength="6"></label><button id="sp">Set PIN</button><button id="bio">Use fingerprint to unlock</button><label>Theme<select id="th"><option value="">Same as phone</option><option value="light">Day</option><option value="dark">Night</option></select></label><button onclick="excel()">Export to Excel</button><button id="ex">Export backup</button><label>Import backup or starter file<input id="im" type="file" accept=".json"></label>`);
+V.onclick=ev=>{const r=ev.target.closest('[data-n],[data-e],[data-new]');if(!r)return;const{n,e:k,new:w}=r.dataset;if(n)editAcc(n);else if(k){const[a,i]=k.split(':');EDIT[a](+i)}else EDIT[w]?EDIT[w](-1):editAcc('',w)};
+wireSetup()}});
+const MENU={Home:'🏠 Home',List:'📒 Transactions',Payday:'💵 Payday',Bills:'📅 Due',Cards:'💳 Cards',Plan:'🗓️ Installments',Reconcile:'✅ Reconcile',Reports:'📊 Reports',Setup:'⚙️ Setup'};
+function go(t){mig();const same=t===tab,y=scrollY;const open=[...V.querySelectorAll('details[open]>summary')].map(s=>s.textContent);tab=t;V.onclick=V.oninput=V.onchange=null;views[t]();V.querySelectorAll('details>summary').forEach(s=>{if(open.includes(s.textContent))s.parentNode.open=true});
+$('#n').innerHTML=`<header><button id="hb" aria-label="Menu">☰</button><b>${t==='Home'?'Tabi':(MENU[t]||t).replace(/^\S+ /,'')}</b></header><div id="sc" hidden></div><aside><h1>Tabi</h1>${Object.entries(MENU).map(([k,v])=>`<button data-v="${k}" class="${k===t?'on':''}">${v}</button>`).join('')}</aside>${t==='Add'?'':'<button id="fab" data-v="Add" aria-label="Add transaction">+</button>'}`;window.scrollTo(0,same?y:0)}
+$('#n').onclick=ev=>{const b=ev.target,menu=v=>{$('#n aside').classList.toggle('open',v);$('#sc').hidden=!v};if(b.id==='hb')menu(true);else if(b.id==='sc')menu(false);else if(b.dataset.v)go(b.dataset.v)};
 const rand=()=>crypto.getRandomValues(new Uint8Array(32));
 async function hash(v){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(D.salt),iterations:2e5},k,256))].join()}
 const theme=()=>document.documentElement.dataset.t=D.theme||'';
-function go(t){mig();tab=t;V.onclick=V.oninput=V.onchange=null;views[t]();$('#n').innerHTML=['Home','Add','List','Payday','Cards','Bills','Plan','Setup'].map(k=>`<button class="${k===t?'on':''}">${k}</button>`).join('');window.scrollTo(0,0)}
-$('#n').onclick=ev=>{if(ev.target.tagName==='BUTTON')go(ev.target.textContent)};
 let fails=0,hidden=0;
 function lock(){$('#n').hidden=true;V.onclick=V.oninput=null;V.innerHTML=`<h1>Tabi is locked</h1><label>6-digit PIN<input id="u" type="password" inputmode="numeric" maxlength="6"></label>${D.bio?'<button class="go" id="fp">Unlock with fingerprint</button>':''}`;
 const open=()=>{fails=0;$('#n').hidden=false;go(tab)};
